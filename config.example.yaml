@@ -1,0 +1,35 @@
+# benchwarmer config. Copy to benchwarmer.yaml. The GitHub token comes from the GITHUB_TOKEN environment variable,
+# never from this file.
+
+# The account or organization that owns the repos.
+owner: your-github-name
+
+# Each repo's pool: `warm` idle runners kept ready (a job starts in seconds), and at most `max` runners in all
+# (idle, busy and starting). Private repos only: benchwarmer refuses public ones.
+repos:
+  my-app: { warm: 1, max: 4 }
+  my-other-app: { warm: 0, max: 2, labels: [gpu] }
+
+# Runners across all repos (default: the sum of the repos' max).
+max_total: 6
+
+# Added to every runner after self-hosted, Linux and X64. Jobs pick these runners with e.g.
+# `runs-on: [self-hosted, homelab]`.
+labels: [homelab]
+
+# Where runners' work folders go on the Docker host. Each is mounted at the same path inside its runner, so a
+# container a job starts with the host's Docker can mount the checkout by path. Mount this folder into benchwarmer
+# at the same path too.
+work_dir: /srv/benchwarmer/work
+
+# Passed to every runner container. The Docker socket lets jobs run containers (`docker build`, `docker run`): that's
+# root on the host, which is why benchwarmer serves private repos only.
+volumes:
+  - /var/run/docker.sock:/var/run/docker.sock
+env: {}
+
+# Defaults:
+# image: ghcr.io/actions/actions-runner:2.338.2
+# poll_interval: 15s
+# start_timeout: 3m
+listen: ":8080" # GET /healthz
